@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioSphere - Welcome</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        * { box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; font-family: 'Poppins', sans-serif; background: radial-gradient(circle at center, #fdfaff 0%, #e1bee7 100%); }
+        .main-container { display: flex; align-items: center; justify-content: center; height: 100vh; width: 100%; }
+        .mascot-box { display: flex; justify-content: flex-end; align-items: center; position: relative; height: 550px; width: 450px; }
+        #aadhiVideo, #aadhiStill { height: 100%; width: auto; object-fit: contain; position: absolute; pointer-events: none; }
+        #aadhiStill { z-index: 1; opacity: 0; } 
+        #aadhiVideo { z-index: 2; }
+        .portal-box { display: flex; justify-content: flex-start; align-items: center; width: 450px; opacity: 0; transform: translateY(30px); transition: all 0.9s cubic-bezier(0.17, 0.84, 0.44, 1); }
+        .portal-box.active { opacity: 1; transform: translateY(0); }
+        .glass-card { width: 400px; padding: 35px; background: rgba(106, 27, 154, 0.92); backdrop-filter: blur(20px); border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.25); color: white; text-align: center; }
+        
+        /* White Placeholders */
+        input::placeholder { color: white !important; opacity: 0.9; }
+        input, select { width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; color: white; outline: none; margin-bottom: 15px; }
+        select option { background: #6a1b9a; color: white; }
+        
+        .input-group { position: relative; text-align: left; }
+        .toggle-password { position: absolute; right: 15px; top: 22px; cursor: pointer; color: white; }
+        .login-btn { width: 100%; padding: 15px; border: none; border-radius: 12px; background: #ba68c8; color: white; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .google-btn { width: 100%; padding: 12px; border-radius: 12px; background: white; color: #444; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; margin: 15px 0; }
+        .nav-link { color: #f3e5f5; text-decoration: none; font-size: 0.85rem; cursor: pointer; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="mascot-box">
+        <img src="{% static 'images/Mascot_pose.png' %}" id="aadhiStill">
+        <video id="aadhiVideo" muted playsinline><source src="{% static 'videos/Mascot-video.mp4' %}" type="video/mp4"></video>
+    </div>
+
+    <div id="portal" class="portal-box">
+        <div id="loginForm" class="glass-card">
+            <h2>BIBLIOSPHERE</h2>
+            <form method="POST" action="{% url 'login_user' %}">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="Email/Username" required>
+                <div class="input-group">
+                    <input type="password" name="password" id="lPass" placeholder="Password" required>
+                    <i class="fa-solid fa-eye-slash toggle-password" onclick="togglePass('lPass', this)"></i>
+                </div>
+                <button type="submit" class="login-btn">LOGIN</button>
+            </form>
+            <a href="{% url 'dashboard' %}" class="google-btn"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="18"> Sign in with Google</a>
+            <a onclick="swap('reg')" class="nav-link">New student? <b>Create Account</b></a>
+        </div>
+
+        <div id="regForm" class="glass-card hidden">
+            <h2>REGISTER</h2>
+            <input type="email" id="regEmail" placeholder="Email ID">
+            <input type="text" id="regUser" placeholder="Username">
+            <select id="userType"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+            
+            <div class="input-group">
+                <input type="password" id="regPass" placeholder="Password">
+                <i class="fa-solid fa-eye-slash toggle-password" onclick="togglePass('regPass', this)"></i>
+            </div>
+            <div class="input-group">
+                <input type="password" id="regConfirm" placeholder="Confirm Password">
+                <i class="fa-solid fa-eye-slash toggle-password" onclick="togglePass('regConfirm', this)"></i>
+            </div>
+            
+            <button class="login-btn" id="otpBtn" onclick="sendOtp()">SEND OTP</button>
+            
+            <div id="otpSection" class="hidden" style="margin-top:15px">
+                <input type="text" id="otpCode" placeholder="Enter OTP">
+                <button class="login-btn" onclick="verifyOtp()">VERIFY & CREATE</button>
+            </div>
+            <br><a onclick="swap('login')" class="nav-link">Back to <b>Login</b></a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const vid = document.getElementById('aadhiVideo');
+    const port = document.getElementById('portal');
+    vid.onended = () => { vid.style.display='none'; document.getElementById('aadhiStill').style.opacity='1'; port.classList.add('active'); };
+    window.onload = () => vid.play();
+
+    function swap(m) {
+        document.getElementById('loginForm').classList.toggle('hidden', m==='reg');
+        document.getElementById('regForm').classList.toggle('hidden', m==='login');
+    }
+
+    function togglePass(id, icon) {
+        const input = document.getElementById(id);
+        input.type = input.type === "password" ? "text" : "password";
+        icon.classList.toggle('fa-eye'); icon.classList.toggle('fa-eye-slash');
+    }
+
+    function sendOtp() {
+        // Dummy Logic: In reality, call your send_otp_view
+        alert("OTP sent to your email!");
+        document.getElementById('otpSection').classList.remove('hidden');
+        document.getElementById('otpBtn').classList.add('hidden');
+    }
+</script>
+</body>
+</html>

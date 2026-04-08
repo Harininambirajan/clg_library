@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search & Reserve Books</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        
+        :root {
+            --primary: #6a1b9a;
+            --accent: #ba68c8;
+            --bg: #fdfaff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-bar-wrapper {
+            display: flex;
+            gap: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+
+        .search-bar-wrapper input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 50px;
+        }
+
+        .btn-search {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-search:hover {
+            background: var(--accent);
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .book-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .book-info p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #777;
+        }
+
+        .reserve-btn {
+            margin-top: 15px;
+            background: #f3e5f5;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .reserve-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .reserve-btn.disabled {
+            background: #eee;
+            color: #aaa;
+            border-color: #ddd;
+            cursor: not-allowed;
+        }
+
+        /* Success Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #43a047;
+            color: #fff;
+            text-align: center;
+            border-radius: 10px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+<div class="search-container">
+    <div class="header">
+        <h2>Library Catalog</h2>
+        <p>Find and reserve your next read</p>
+    </div>
+
+    <div class="search-bar-wrapper">
+        <input type="text" id="searchInput" placeholder="Search by title or author..." onkeyup="filterBooks()">
+        <button class="btn-search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <div class="book-grid" id="bookGrid">
+        </div>
+</div>
+
+<div id="toast">Book Reserved Successfully!</div>
+
+<script>
+    const availableBooks = [
+        { id: 1, t: "Digital Signal Processing", a: "Ramesh Babu" },
+        { id: 2, t: "Control Systems", a: "A. Nagoor Kani" },
+        { id: 3, t: "Signals and Systems", a: "S. Palani" },
+        { id: 4, t: "Microprocessors & Microcontrollers", a: "R.S. Gaonkar" },
+        { id: 5, t: "Python Programming", a: "Reema Thareja" },
+        { id: 6, t: "Data Structures", a: "Ellis Horowitz" }
+    ];
+
+    function displayBooks(books) {
+        const grid = document.getElementById('bookGrid');
+        grid.innerHTML = "";
+        
+        books.forEach(book => {
+            grid.innerHTML += `
+                <div class="book-card">
+                    <div class="book-info">
+                        <h3>${book.t}</h3>
+                        <p><i class="fa-solid fa-user-pen"></i> ${book.a}</p>
+                    </div>
+                    <button class="reserve-btn" onclick="reserveAction(this, '${book.t}')">
+                        Reserve Now
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function filterBooks() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = availableBooks.filter(b => 
+            b.t.toLowerCase().includes(query) || b.a.toLowerCase().includes(query)
+        );
+        displayBooks(filtered);
+    }
+
+    function reserveAction(btn, title) {
+        // Simple UI feedback
+        btn.innerText = "Reserved";
+        btn.classList.add('disabled');
+        btn.onclick = null;
+        
+        // Show Toast
+        const toast = document.getElementById("toast");
+        toast.innerText = `${title} Reserved!`;
+        toast.className = "show";
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        
+        // Logic to communicate with parent dashboard if using Iframe
+        window.parent.postMessage({action: 'bookReserved', title: title}, '*');
+    }
+
+    // Initial load
+    displayBooks(availableBooks);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reserve Books - BiblioSphere</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; background: #f4e8f9; padding: 40px; }
+        .search-box { max-width: 600px; margin: 0 auto 40px; display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #ddd; outline: none; }
+        .btn { padding: 12px 25px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .btn-search { background: #6a1b9a; color: white; }
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .book-card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .book-code { font-size: 0.7rem; color: #999; text-transform: uppercase; }
+        .btn-reserve { background: #ba68c8; color: white; width: 100%; margin-top: 15px; }
+        .btn-reserve:hover { background: #ab47bc; }
+        .out-of-stock { background: #ffecb3; color: #856404; font-size: 0.8rem; padding: 5px; text-align: center; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <a href="/dashboard/" style="text-decoration: none; color: #6a1b9a;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+    
+    <h2 style="text-align: center; margin-top: 20px;">Search Library</h2>
+    
+    <form class="search-box" method="GET">
+        <input type="text" name="q" placeholder="Enter book name (e.g. Digital Signal Processing)" value="{{ query }}">
+        <button type="submit" class="btn btn-search">Search</button>
+    </form>
+
+    <div class="book-grid">
+        {% for book in books %}
+        <div class="book-card">
+            <div class="book-code">Code: {{ book.book_code }}</div>
+            <h3 style="margin: 10px 0 5px;">{{ book.title }}</h3>
+            <p style="color: #666; font-size: 0.9rem;">Author: {{ book.author }}</p>
+            
+            <p style="margin: 10px 0; font-weight: 600;">
+                Available: {{ book.available_copies }} / {{ book.total_copies }}
+            </p>
+
+            {% if book.available_copies == 0 %}
+                <div class="out-of-stock">Waitlist Only</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="book_id" value="{{ book.id }}">
+                <button type="submit" class="btn btn-reserve">
+                    {% if book.available_copies > 0 %}Reserve Now{% else %}Join Waitlist{% endif %}
+                </button>
+            </form>
+        </div>
+        {% empty %}
+            {% if query %}
+                <p style="text-align: center; grid-column: 1/-1;">No books found for "{{ query }}"</p>
+            {% endif %}
+        {% endfor %}
+    </div>
+</body>
+</html>

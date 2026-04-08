@@ -1,0 +1,28 @@
+<div style="padding: 50px; font-family: sans-serif;">
+    <h2>Premium Membership Requests</h2>
+    <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+        <thead style="background: #6a1b9a; color: white;">
+            <tr>
+                <th>Register Number</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.register_number }}</td>
+                <td>{{ req.email }}</td>
+                <td>
+                    <a href="/approve-premium/{{ req.id }}/" 
+                       style="background: green; color: white; padding: 5px 15px; text-decoration: none; border-radius: 5px;">
+                       Permit Access
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">No pending requests.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

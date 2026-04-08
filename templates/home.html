@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioSphere - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        
+        :root {
+            --primary: #6a1b9a;
+            --secondary: #ba68c8;
+            --bg: #fdfaff;
+            --text: #333;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+        nav {
+            background: var(--primary);
+            padding: 12px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo { color: white; font-weight: 700; font-size: 1.6rem; letter-spacing: 1px; cursor: pointer; }
+
+        .search-container {
+            flex: 0.6;
+            display: flex;
+            background: white;
+            border-radius: 6px;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+
+        .search-container input { border: none; padding: 12px; width: 100%; outline: none; }
+        .search-container button { background: #febd69; border: none; padding: 0 20px; cursor: pointer; }
+
+        .signin-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .signin-btn:hover { background: white; color: var(--primary); }
+
+        .hero-section {
+            height: 250px;
+            background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .container { width: 92%; margin: 0 auto; max-width: 1400px; padding: 20px 0; }
+        .section-header { 
+            margin: 40px 0 15px; 
+            padding-bottom: 10px; 
+            border-bottom: 2px solid #eee;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .book-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+            gap: 20px; 
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+        .book-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+        .book-img { 
+            height: 120px; 
+            background: #f3e5f5; 
+            margin-bottom: 10px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: var(--primary);
+            border-radius: 5px;
+        }
+        .book-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; color: #222; height: 45px; overflow: hidden; }
+        .book-author { font-size: 0.8rem; color: #777; margin-bottom: 10px; }
+        .book-dept { font-size: 0.75rem; font-weight: bold; color: var(--secondary); text-transform: uppercase; margin-bottom: 10px;}
+
+        .reserve-btn {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-top: auto;
+        }
+        
+        .hidden { display: none !important; }
+        #noResults { text-align: center; padding: 40px; color: #888; display: none; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">BIBLIOSPHERE</div>
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search by book name, author, or department...">
+        <button><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+    <div class="nav-tools">
+        <a href="{% url 'login_page' %}" class="signin-btn">
+            <i class="fa-solid fa-circle-user"></i> Sign In
+        </a>
+    </div>
+</nav>
+
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Welcome to Digital Library</h1>
+        <p>Access Engineering Resources & Placement Materials</p>
+    </div>
+</div>
+
+<div class="container">
+    <div id="featuredSections">
+        <h2 class="section-header">Top Borrowed (Placement)</h2>
+        <div class="book-grid" id="grid-Placement"></div>
+
+        <h2 class="section-header">ECE Department</h2>
+        <div class="book-grid" id="grid-ECE"></div>
+
+        <h2 class="section-header">CSE & IT Department</h2>
+        <div class="book-grid" id="grid-CSE"></div>
+
+        <h2 class="section-header">Competitive Exams</h2>
+        <div class="book-grid" id="grid-Competitive"></div>
+    </div>
+
+    <h2 class="section-header" id="listTitle">All Library Books</h2>
+    <div id="noResults">No books found. Try another search.</div>
+    <div class="book-grid" id="mainCatalog"></div>
+</div>
+
+<script>
+    const bookData = [
+        { code: "REC-PL-001", name: "Quantitative Aptitude", author: "R.S. Aggarwal", dept: "Placement" },
+        { code: "REC-PL-002", name: "How to Crack Test of Reasoning", author: "Jaikishan", dept: "Placement" },
+        { code: "REC-PL-003", name: "Cracking the Coding Interview", author: "Gayle Laakmann McDowell", dept: "Placement" },
+        { code: "REC-PL-004", name: "Data Structures and Algorithms", author: "Narasimha Karumanchi", dept: "Placement" },
+        { code: "REC-PL-005", name: "Verbal Ability", author: "Arun Sharma", dept: "Placement" },
+        { code: "REC-CE-001", name: "GATE 2027: ECE", author: "GK Publications", dept: "Competitive Exam" },
+        { code: "REC-CE-002", name: "Engineering Mathematics for GATE", author: "ACE Academy", dept: "Competitive Exam" },
+        { code: "REC-CE-003", name: "Electronic Devices and Circuits", author: "Jacob Millman", dept: "Competitive Exam" },
+        { code: "REC-CE-004", name: "Network Analysis", author: "M.E. Van Valkenburg", dept: "Competitive Exam" },
+        { code: "REC-CE-005", name: "Automatic Control Systems", author: "Benjamin C. Kuo", dept: "Competitive Exam" },
+        { code: "REC-ECE-101", name: "CMOS VLSI Design", author: "Neil Weste", dept: "ECE" },
+        { code: "REC-ECE-102", name: "Communication Systems", author: "Simon Haykin", dept: "ECE" },
+        { code: "REC-CSE-201", name: "Operating System Concepts", author: "Silberschatz", dept: "CSE / IT" },
+        { code: "REC-CSE-202", name: "Database System Concepts", author: "Abraham Silberschatz", dept: "CSE / IT" },
+        { code: "REC-AI-301", name: "Artificial Intelligence: A Modern Approach", author: "Stuart Russell", dept: "AI & DS" },
+        { code: "REC-AI-302", name: "Deep Learning", author: "Ian Goodfellow", dept: "AI & DS" },
+        { code: "REC-MECH-401", name: "Thermodynamics", author: "Yunus Cengel", dept: "MECH" },
+        { code: "REC-MECH-402", name: "Theory of Machines", author: "S.S. Rattan", dept: "MECH" },
+        { code: "REC-BME-501", name: "Biomedical Equipment Technology", author: "Joseph Carr", dept: "BME" },
+        { code: "REC-EEE-601", name: "Power System Engineering", author: "Kothari and Nagrath", dept: "EEE" },
+        { code: "REC-HS-702", name: "Higher Engineering Mathematics", author: "B.S. Grewal", dept: "H & S" }
+    ];
+
+    const mainCatalog = document.getElementById('mainCatalog');
+    const searchInput = document.getElementById('searchInput');
+    const featuredSections = document.getElementById('featuredSections');
+    const noResults = document.getElementById('noResults');
+
+    function createBookCard(book) {
+        return `
+            <div class="book-card">
+                <div class="book-img"><i class="fa-solid fa-book fa-2x"></i></div>
+                <div class="book-title">${book.name}</div>
+                <div class="book-author">By ${book.author}</div>
+                <div class="book-dept">${book.dept}</div>
+                <a href="{% url 'login_page' %}" class="reserve-btn">RESERVE</a>
+            </div>
+        `;
+    }
+
+    function renderDepartments() {
+        const placements = bookData.filter(b => b.dept === "Placement").slice(0, 4);
+        const ece = bookData.filter(b => b.dept === "ECE").slice(0, 4);
+        const cse = bookData.filter(b => b.dept === "CSE / IT").slice(0, 4);
+        const comp = bookData.filter(b => b.dept === "Competitive Exam").slice(0, 4);
+
+        document.getElementById('grid-Placement').innerHTML = placements.map(createBookCard).join('');
+        document.getElementById('grid-ECE').innerHTML = ece.map(createBookCard).join('');
+        document.getElementById('grid-CSE').innerHTML = cse.map(createBookCard).join('');
+        document.getElementById('grid-Competitive').innerHTML = comp.map(createBookCard).join('');
+    }
+
+    function displayAllBooks(data) {
+        mainCatalog.innerHTML = data.map(createBookCard).join('');
+        noResults.style.display = data.length === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase().trim();
+        
+        if (query.length > 0) {
+            featuredSections.classList.add('hidden');
+            document.getElementById('listTitle').innerText = "Search Results";
+        } else {
+            featuredSections.classList.remove('hidden');
+            document.getElementById('listTitle').innerText = "All Library Books";
+        }
+
+        const filtered = bookData.filter(book => 
+            book.name.toLowerCase().includes(query) || 
+            book.author.toLowerCase().includes(query) || 
+            book.dept.toLowerCase().includes(query) ||
+            book.code.toLowerCase().includes(query)
+        );
+        
+        displayAllBooks(filtered);
+    });
+
+    // Initial setup
+    renderDepartments();
+    displayAllBooks(bookData);
+</script>
+
+</body>
+</html>
